@@ -17,25 +17,40 @@ import copy
 
 
 def set_in_deepcopy(settings, path, value):
+    settings_copy = copy.deepcopy(settings)
 
-    print(settings, path, value)
-    set2 = copy.deepcopy(settings)
+    print(settings_copy)
+    current = settings_copy
 
     for key in path[:-1]:
-        set2 = set2.setdefault(key, {})
+        if key not in current:
+            current[key] = {}
+        current = current[key]
 
-    set2[path[-1]] = value
-    print(set2)
-    pass
+    current[path[-1]] = value
+
+    print(settings_copy)
+
+    return settings_copy
 
 
 def set_in_shared(settings, path, value):
-    print(path, value)
+    settings_copy = copy.copy(settings)
 
-    set2 = copy.copy(settings)
-    for key in path:
-        set2[key].update(value)
-    pass
+    print(settings)
+    print(settings_copy)
+    current = settings_copy
+
+    for key in path[:-1]:
+        if key not in current:
+            current[key] = {}
+        current = current[key]
+
+    current[path[-1]] = value
+
+    print(settings_copy)
+
+    return settings_copy
 
 
 # ---------------- tests (do not edit) ----------------
@@ -74,5 +89,5 @@ if __name__ == "__main__":
     test_shared_version()
     print("ALL PASSED")
 
-# When would you pick deepcopy vs shared? Answer here:
+# When would you pick deepcopy vs shared? Answer here: i dont understand set_in_shared 
 #

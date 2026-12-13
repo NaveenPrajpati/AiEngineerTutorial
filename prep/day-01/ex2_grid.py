@@ -9,14 +9,16 @@
 
 def make_grid(rows, cols, fill=0):
     grid = [[fill] * cols for _ in range(rows)]
-    print(grid)
+    return grid
 
 
 def has_aliased_rows(grid):
     for i in range(len(grid) - 1):
-        for j in range(len(grid[1:]) - 1):
-            if i is j:
+        for j in range(i+1,len(grid)):
+            if grid[i] is grid[j]:
                 return True
+
+    return False
 
 
 # ---------------- tests (do not edit) ----------------
