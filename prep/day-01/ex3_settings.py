@@ -19,7 +19,6 @@ import copy
 def set_in_deepcopy(settings, path, value):
     settings_copy = copy.deepcopy(settings)
 
-    print(settings_copy)
     current = settings_copy
 
     for key in path[:-1]:
@@ -28,29 +27,30 @@ def set_in_deepcopy(settings, path, value):
         current = current[key]
 
     current[path[-1]] = value
-
-    print(settings_copy)
 
     return settings_copy
 
 
 def set_in_shared(settings, path, value):
-    settings_copy = copy.copy(settings)
+    out = settings.copy()
 
-    print(settings)
-    print(settings_copy)
-    current = settings_copy
+    current_old = settings
+    current_new = out
 
     for key in path[:-1]:
-        if key not in current:
-            current[key] = {}
-        current = current[key]
+        if key in current_old:
+            copied = current_old[key].copy()
+        else:
+            copied = {}
 
-    current[path[-1]] = value
+        current_new[key] = copied
 
-    print(settings_copy)
+        current_old = current_old.get(key, {})
+        current_new = copied
 
-    return settings_copy
+    current_new[path[-1]] = value
+
+    return out
 
 
 # ---------------- tests (do not edit) ----------------
@@ -89,5 +89,16 @@ if __name__ == "__main__":
     test_shared_version()
     print("ALL PASSED")
 
-# When would you pick deepcopy vs shared? Answer here: i dont understand set_in_shared 
+# When would you pick deepcopy vs shared? (answer added by Claude, in simple words)
 #
+# deepcopy  -> copies EVERYTHING, every time. Simple and 100% safe: nobody can ever
+#              change your copy by accident. But slow and memory-heavy for big data.
+#              Pick it when the data is small, or when you hand the copy to code
+#              you don't control (it might mutate anything).
+#
+# shared    -> copies ONLY the dicts on the path you change (here: outer -> ui -> font).
+#              Everything else (llm) is the SAME object in old and new. Fast and cheap,
+#              even for a huge config. The rule that keeps it safe: nobody may mutate
+#              the data in place; every change must go through set_in_shared.
+#              Pick it for big data updated often (a 5 MB config on every request).
+#              It's exactly how React/Redux state updates work.

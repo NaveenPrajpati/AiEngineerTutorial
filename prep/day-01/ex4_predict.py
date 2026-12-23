@@ -18,14 +18,14 @@ y = [x, x]
 x.append(3)
 print(2, y)
 # PREDICTION: 2, [[1,2,3],[1,2,3]]
-# WHY (if wrong): 
+# WHY (if wrong):
 
 # 3
 d = dict.fromkeys(["a", "b"], [])
 d["a"].append(1)
 print(3, d)
 # PREDICTION:3 {"a":[1],"b":[]}
-# WHY (if wrong):
+# WHY (if wrong):so we create dict for give given keys and provide empty array for all keys and append 1 in value of key then why 'b':[1]
 
 # 4
 t = (1, [2, 3])
@@ -34,12 +34,14 @@ print(4, t)
 # PREDICTION:4 (1,[2,3,4])
 # WHY (if wrong):
 
+
 # 5
 def change(lst, n):
     lst.append(n)
     lst = [0]
     n += 1
     return lst, n
+
 
 nums = [9]
 count = 5
