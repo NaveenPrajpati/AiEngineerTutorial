@@ -11,15 +11,35 @@ Then answer at the bottom: with @route on top of @log_calls (stacked), which fun
 ends up in ROUTES, the original or the wrapper? Why does that order matter?
 """
 
+from functools import wraps
+
 ROUTES = {}
 
 
 def route(path):
-    pass  # TODO
+
+    def decorator(fn):
+
+        if path in ROUTES:
+            raise ValueError(f"duplicate route {path}")
+
+        ROUTES[path] = fn
+
+        return fn
+
+    return decorator
 
 
 def dispatch(path, **params):
-    pass  # TODO
+
+    if path not in ROUTES:
+        return {"status": 404}
+
+    fn = ROUTES[path]
+
+    result = fn(**params)
+
+    return {"status": 200, "body": result}
 
 
 # ---------------- tests (do not edit) ----------------
@@ -37,16 +57,19 @@ def test_router():
     assert dispatch("/search", q="rag", k=5) == {"status": 200, "body": "top 5 for rag"}
     assert dispatch("/nope") == {"status": 404}
     try:
+
         @route("/health")
         def health2():
             return "dup"
+
         assert False, "duplicate should raise"
     except ValueError as e:
         assert str(e) == "duplicate route /health"
 
 
 if __name__ == "__main__":
-    test_router(); print("ALL PASSED")
+    test_router()
+    print("ALL PASSED")
 
 # With @route on top of @log_calls, which function is in ROUTES and why does order matter?
-#
+# if route is on top of log_calls then route run first then log_call execute , i thing i am not getting what does you asking in this question

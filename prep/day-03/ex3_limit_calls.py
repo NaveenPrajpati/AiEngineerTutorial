@@ -9,6 +9,7 @@ limit_calls(max_calls):
 """
 
 from functools import wraps
+from itertools import count
 
 # ---------------- SIMPLE STEPS (added after your question) ----------------
 # Shape: limit_calls(max_calls) -> decorator(fn) -> wrapper.
@@ -23,13 +24,26 @@ from functools import wraps
 
 def limit_calls(max_calls):
     def decorator(fn):
-        calls = 0
+        count = 0
+
+        def remaining():
+            return max_calls - count
+
+        def reset():
+            nonlocal count
+            count = 0
 
         @wraps(fn)
         def wraper(*args, **kwargs):
-    
+            nonlocal count
+            if count >= max_calls:
+                raise RuntimeError(f"limit reached for {fn.__name__}")
+            else:
+                count += 1
+                return fn(*args, **kwargs)
 
-        
+        wraper.remaining = remaining
+        wraper.reset = reset
         return wraper
 
     return decorator

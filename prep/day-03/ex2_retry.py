@@ -32,23 +32,40 @@ from functools import wraps
 # Use @wraps(fn). SKIP the async bonus for now; it moves to Day 8.
 
 
+import time
+from functools import wraps
+
+
+import time
+from functools import wraps
+
+
 def retry(times=3, delay=0.0, exceptions=(Exception,)):
+    if times < 1:
+        raise ValueError("times must be at least 1")
+
     def decorator(fn):
-        attempts = 0
 
         @wraps(fn)
-        def wraper(*args, **kwargs):
-            nonlocal attempts
-            for i in range(times):
-                attempts += 1
-                try:
-                    result = fn(*args, **kwargs)
-                    return result
-                except exceptions as e:
-                    time.sleep(delay)
+        def wrapper(*args, **kwargs):
+            last_error = None
 
-        wraper.attempts = attempts
-        return wraper
+            for attempt in range(1, times + 1):
+                wrapper.attempts = attempt
+
+                try:
+                    return fn(*args, **kwargs)
+
+                except exceptions as e:
+                    last_error = e
+
+                    if attempt < times:
+                        time.sleep(delay)
+
+            raise last_error
+
+        wrapper.attempts = 0
+        return wrapper
 
     return decorator
 
